@@ -1,0 +1,365 @@
+import React, { useState, useRef, useEffect, memo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Play, Pause, Share2, ChevronLeft, ChevronRight } from 'lucide-react';
+
+type MasterpieceItem = {
+  id: string;
+  title: string;
+  url: string;
+};
+
+const masterpieceReels: MasterpieceItem[] = [
+  { id: '1', title: 'Cinematic Reel 01', url: '/website reels/reels 1.mp4' },
+  { id: '2', title: 'Cinematic Reel 02', url: '/website reels/reels 2.mp4' },
+  { id: '3', title: 'Cinematic Reel 03', url: '/website reels/reels 3.mp4' },
+  { id: '4', title: 'Cinematic Reel 04', url: '/website reels/reels 4.mp4' },
+  { id: '5', title: 'Cinematic Reel 05', url: '/website reels/reels 5.mp4' },
+];
+
+type MasterpieceCardProps = {
+  item: MasterpieceItem;
+  isActive: boolean;
+  isMobile: boolean;
+};
+
+const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const togglePlayPause = () => {
+    if (videoRef.current) {
+      if (videoRef.current.paused) {
+        videoRef.current.play();
+        setIsPlaying(true);
+      } else {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!video) return;
+          if (entry.isIntersecting && isActive && !isMobile) {
+            video.play().catch(() => {});
+            setIsPlaying(true);
+          } else {
+            video.pause();
+            setIsPlaying(false);
+          }
+        });
+      },
+      { threshold: 0.7 }
+    );
+
+    observer.observe(video);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isActive, isMobile]);
+
+  if (isMobile) {
+    return (
+      <div className="w-full flex-shrink-0 px-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.4 }}
+          className="w-full aspect-[9/16] bg-[#0B0B0C] rounded-3xl border border-white/10 overflow-hidden relative group shadow-2xl"
+        >
+          {/* Video */}
+          <video
+            ref={videoRef}
+            src={item.url}
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/placeholder-dark.jpg"
+            className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden"
+            style={{ imageRendering: 'optimizeSpeed' } as React.CSSProperties}
+          />
+
+          {/* Gradient Overlay - REMOVED for performance */}
+
+          {/* Floating Play/Pause Button */}
+          <motion.button
+            onClick={togglePlayPause}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center z-30 hover:bg-white/30 transition-colors"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {isPlaying ? (
+              <Pause className="w-8 h-8 text-white fill-white" />
+            ) : (
+              <Play className="w-8 h-8 text-white fill-white ml-1" />
+            )}
+          </motion.button>
+
+          {/* Floating Post Button */}
+          <motion.button
+            className="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-white/20 border border-white/30 flex items-center justify-center z-30 hover:bg-white/30 transition-colors"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Share2 className="w-5 h-5 text-white" />
+          </motion.button>
+
+          {/* Title Badge */}
+          <div className="absolute bottom-6 left-6 z-20">
+            <div className="px-3 py-2 bg-black/60 border border-white/10 rounded-xl">
+              <p className="text-sm font-bold text-white">{item.title}</p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // Desktop
+  return (
+    <motion.div
+      layout
+      animate={{
+        scale: isActive ? 1 : 0.75,
+        opacity: isActive ? 1 : 0.4,
+      }}
+      transition={{ duration: 0.5, ease: 'easeInOut' }}
+      className={`relative flex-shrink-0 aspect-[9/16] rounded-3xl border border-white/10 overflow-hidden group max-w-[400px] ${
+        isActive ? 'w-[400px]' : 'w-[250px]'
+      }`}
+    >
+      {/* Video */}
+      <video
+        ref={videoRef}
+        src={item.url}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster="/placeholder-dark.jpg"
+        className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden bg-[#0B0B0C]"
+        style={{ imageRendering: 'optimizeSpeed' } as React.CSSProperties}
+      />
+
+      {/* Background Glow - REMOVED for performance */}
+
+      {/* Gradient Overlay - REMOVED for performance */}
+
+      {/* Center Play Icon - Active Only */}
+      {isActive && (
+        <motion.div
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center z-20 hover:bg-white/30 transition-colors cursor-pointer"
+        >
+          <Play className="w-10 h-10 text-white fill-white ml-1" />
+        </motion.div>
+      )}
+
+      {/* Title - Desktop Bottom */}
+      {isActive && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="absolute bottom-8 left-8 right-8 z-20"
+        >
+          <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
+          <div className="flex gap-3">
+            <button className="px-4 py-2 bg-white/20 border border-white/30 rounded-lg text-sm text-white hover:bg-white/30 transition-colors">
+              View
+            </button>
+            <button className="px-4 py-2 bg-[#00D9FF]/20 border border-[#00D9FF]/40 rounded-lg text-sm text-[#00D9FF] hover:bg-[#00D9FF]/30 transition-colors">
+              Share
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+});
+
+MasterpieceCard.displayName = 'MasterpieceCard';
+
+export const Masterpieces: React.FC = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Detect mobile
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 1024);
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Mobile swipe handlers
+  const handleTouchStart = useRef(0);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touchStart = handleTouchStart.current;
+    const touchEnd = e.changedTouches[0].clientX;
+
+    if (touchStart - touchEnd > 50) {
+      // Swiped left
+      setActiveIndex((prev) => (prev + 1) % masterpieceReels.length);
+    } else if (touchEnd - touchStart > 50) {
+      // Swiped right
+      setActiveIndex((prev) => (prev - 1 + masterpieceReels.length) % masterpieceReels.length);
+    }
+  };
+
+  const nextCard = () => {
+    setActiveIndex((prev) => (prev + 1) % masterpieceReels.length);
+  };
+
+  const prevCard = () => {
+    setActiveIndex((prev) => (prev - 1 + masterpieceReels.length) % masterpieceReels.length);
+  };
+
+  return (
+    <section className="relative z-10 px-6 md:px-20 py-24 overflow-hidden">
+      {/* Background Elements */}
+      <div className="absolute -top-40 right-0 w-96 h-96 bg-[#1E90FF]/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute -bottom-40 left-0 w-96 h-96 bg-[#00D9FF]/5 blur-[120px] rounded-full pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
+        >
+          <h2 className="text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter mb-4 text-white">
+            Master<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00D9FF] to-[#1E90FF]">pieces</span>
+          </h2>
+          <p className="text-lg md:text-xl text-neutral-400 font-light tracking-wide">
+            Showreel / Motion Graphics
+          </p>
+        </motion.div>
+
+        {/* Desktop Carousel */}
+        {!isMobile && (
+          <div className="relative group">
+            {/* Navigation Buttons */}
+            <button
+              onClick={prevCard}
+              className="absolute -left-16 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/30 transition-all z-30"
+            >
+              <ChevronLeft className="w-6 h-6 text-white" />
+            </button>
+
+            {/* Carousel Container */}
+            <div className="flex justify-center items-center gap-6 px-20">
+              <AnimatePresence mode="sync">
+                {masterpieceReels.map((item, index) => (
+                  <MasterpieceCard
+                    key={item.id}
+                    item={item}
+                    isActive={index === activeIndex}
+                    isMobile={false}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+
+            <button
+              onClick={nextCard}
+              className="absolute -right-16 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/30 transition-all z-30"
+            >
+              <ChevronRight className="w-6 h-6 text-white" />
+            </button>
+
+            {/* Indicator Dots */}
+            <div className="flex justify-center gap-3 mt-12">
+              {masterpieceReels.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActiveIndex(index)}
+                  className={`h-2 rounded-full transition-all ${
+                    index === activeIndex
+                      ? 'bg-[#00D9FF] w-8'
+                      : 'bg-white/20 w-2 hover:bg-white/40'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Swipe Carousel */}
+        {isMobile && (
+          <div
+            ref={containerRef}
+            className="relative"
+            onTouchStart={(e) => {
+              handleTouchStart.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div className="overflow-hidden">
+              <motion.div
+                className="flex gap-4"
+                animate={{ x: -activeIndex * (100 + 16) + '%' }}
+                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              >
+                {masterpieceReels.map((item) => (
+                  <MasterpieceCard
+                    key={item.id}
+                    item={item}
+                    isActive={masterpieceReels.findIndex((r) => r.id === item.id) === activeIndex}
+                    isMobile={true}
+                  />
+                ))}
+              </motion.div>
+            </div>
+
+            {/* Mobile Navigation Arrows */}
+            <button
+              onClick={prevCard}
+              className="absolute -left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center z-30 active:scale-95"
+            >
+              <ChevronLeft className="w-5 h-5 text-white" />
+            </button>
+
+            <button
+              onClick={nextCard}
+              className="absolute -right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center z-30 active:scale-95"
+            >
+              <ChevronRight className="w-5 h-5 text-white" />
+            </button>
+
+            {/* Mobile Indicator Dots */}
+            <div className="flex justify-center gap-2 mt-8">
+              {masterpieceReels.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActiveIndex(index)}
+                  className={`h-2 rounded-full transition-all ${
+                    index === activeIndex
+                      ? 'bg-[#00D9FF] w-6'
+                      : 'bg-white/20 w-2 hover:bg-white/40'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};

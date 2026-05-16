@@ -1,0 +1,8 @@
+{
+  "name": "GrowthGrid Digital",
+  "description": "Ultra-premium futuristic digital portal for GrowthGrid Digital, featuring AI-powered solutions and cinematic digital experiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

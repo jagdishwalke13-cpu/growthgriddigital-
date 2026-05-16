@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://growthgriddigital.com/sitemap.xml
+Host: growthgriddigital.com
