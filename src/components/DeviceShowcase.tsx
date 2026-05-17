@@ -99,7 +99,7 @@ export const DeviceShowcase: React.FC = () => {
           </div>
 
           <div className="absolute bottom-6 left-6 right-6 z-10">
-            <a href="tel:+917821949503" className="w-full h-16 rounded-xl border border-[#1E90FF] bg-[#050505] flex items-center justify-center text-[12px] font-bold text-white tracking-widest shadow-[0_0_20px_rgba(30,144,255,0.4)] backdrop-blur-[10px] hover:bg-[#1E90FF]/20 transition-all uppercase animate-pulse decoration-none">
+            <a href="tel:+919371498275" className="w-full h-16 rounded-xl border border-[#1E90FF] bg-[#050505] flex items-center justify-center text-[12px] font-bold text-white tracking-widest shadow-[0_0_20px_rgba(30,144,255,0.4)] backdrop-blur-[10px] hover:bg-[#1E90FF]/20 transition-all uppercase animate-pulse decoration-none cursor-pointer">
               Call Now
             </a>
           </div>

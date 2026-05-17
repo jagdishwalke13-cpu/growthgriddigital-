@@ -75,7 +75,7 @@ export const Hero: React.FC = () => {
             </button>
             <a 
               href="/portfolio"
-              className="relative px-8 py-4 rounded-xl font-medium text-white tracking-wide transition-all border border-[var(--border-color)] hover:border-white hover:text-white hover:bg-white/5 w-full sm:w-auto inline-block text-center"
+              className="relative px-8 py-4 rounded-xl font-medium text-white tracking-wide transition-all border border-[var(--border-color)] hover:border-white hover:text-white hover:bg-white/5 w-full sm:w-auto inline-block text-center cursor-pointer"
             >
               View Our Work
             </a>

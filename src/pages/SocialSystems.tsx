@@ -3,46 +3,67 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CheckCircle, ArrowRight, Instagram, Facebook, MessageCircle, BarChart, ChevronDown, Repeat, Zap, Eye, Target } from 'lucide-react';
 
-const useVisiblePlayback = (videoRef: React.RefObject<HTMLVideoElement>) => {
-    useEffect(() => {
-        const video = videoRef.current;
-        if (!video || typeof IntersectionObserver === 'undefined') return undefined;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (!video) return;
-                    if (entry.isIntersecting) {
-                        video.play().catch(() => {
-                            // autoplay may be blocked; video remains ready for manual interaction
-                        });
-                    } else {
-                        video.pause();
-                    }
-                });
-            },
-            { threshold: 0.7 }
-        );
-
-        observer.observe(video);
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [videoRef]);
-};
-
 type ReelCardProps = {
     reelUrl: string;
     index: number;
+    isActive: boolean;
+    onActivate: (index: number | null) => void;
 };
 
-const ReelCard = memo(({ reelUrl, index }: ReelCardProps) => {
+const ReelCard = memo(({ reelUrl, index, isActive, onActivate }: ReelCardProps) => {
     const videoRef = useRef<HTMLVideoElement | null>(null);
-    useVisiblePlayback(videoRef);
+    const [isPlaying, setIsPlaying] = useState(false);
+
+    const togglePlayback = () => {
+        if (isActive) {
+            setIsPlaying((prev) => !prev);
+        } else {
+            setIsPlaying(true);
+            onActivate(index);
+        }
+    };
+
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+
+        if (!isActive) {
+            video.pause();
+            setIsPlaying(false);
+            return;
+        }
+
+        if (isPlaying) {
+            video.play().catch(() => {
+                setIsPlaying(false);
+            });
+        } else {
+            video.pause();
+        }
+    }, [isActive, isPlaying]);
+
+    useEffect(() => {
+        if (!isActive) {
+            setIsPlaying(false);
+        }
+    }, [isActive]);
 
     return (
-        <div key={index} className="w-[250px] h-full bg-[#050505] rounded-[2rem] border-2 border-white/10 flex flex-col overflow-hidden group relative hover:border-[#1E90FF]/50 transition-colors max-h-[550px]">
+        <div
+            key={index}
+            onClick={togglePlayback}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    togglePlayback();
+                }
+            }}
+            className="w-[250px] h-full bg-[#050505] rounded-[2rem] border-2 border-white/10 flex flex-col overflow-hidden group relative hover:border-[#1E90FF]/50 transition-colors max-h-[550px] cursor-pointer"
+        >
+            <div className="absolute inset-0 bg-gradient-to-br from-[#061126] via-[#0D1632] to-[#020509] z-0" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(0,217,255,0.22),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(30,144,255,0.18),_transparent_20%)]" />
             <video
                 ref={videoRef}
                 src={reelUrl}
@@ -51,23 +72,27 @@ const ReelCard = memo(({ reelUrl, index }: ReelCardProps) => {
                 playsInline
                 preload="none"
                 poster="/placeholder-dark.jpg"
-                className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform translate-z-0 backface-hidden rounded-[inherit]"
-                style={{ imageRendering: 'optimizeSpeed' } as React.CSSProperties}
+                className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden rounded-[inherit] transition-opacity duration-500"
+                style={{ opacity: isActive && isPlaying ? 1 : 0, imageRendering: 'optimizeSpeed' } as React.CSSProperties}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10"></div>
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#1E90FF]/30 flex items-center justify-center border border-[#1E90FF]/50 z-20 group-hover:scale-110 transition-transform">
-                <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[14px] border-l-white border-b-[8px] border-b-transparent ml-1"></div>
-            </div>
-            <div className="absolute bottom-4 left-4 right-4 z-20 flex justify-between items-end">
+            {!isActive || !isPlaying ? (
+                <div className="absolute inset-0 z-10 flex items-center justify-center">
+                    <div className="w-20 h-20 rounded-full bg-[#1E90FF]/20 border border-[#1E90FF]/50 flex items-center justify-center backdrop-blur-md shadow-[0_0_30px_rgba(30,144,255,0.2)]">
+                        <div className="w-0 h-0 border-t-[10px] border-t-transparent border-l-[18px] border-l-white border-b-[10px] border-b-transparent ml-1" />
+                    </div>
+                </div>
+            ) : null}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent z-20 pointer-events-none"></div>
+            <div className="absolute bottom-4 left-4 right-4 z-30 flex justify-between items-end">
                 <div>
                     <div className="text-white font-bold text-sm mb-1 line-clamp-1">Cinematic Reel Showcase</div>
                     <div className="text-white/70 text-xs">Original Audio</div>
                 </div>
                 <div className="flex flex-col gap-2">
-                    <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex flex-col items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center">
                         <span className="text-[8px] mt-1 text-white opacity-80">♥️</span>
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex flex-col items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center">
                         <MessageCircle className="w-3 h-3 text-white" />
                     </div>
                 </div>
@@ -143,6 +168,7 @@ export const SocialSystems: React.FC = () => {
     ];
 
     const [openFaq, setOpenFaq] = useState<number | null>(null);
+    const [activeReel, setActiveReel] = useState<number | null>(null);
 
     return (
         <div className="bg-[#050505] text-white min-h-screen font-sans selection:bg-[#007BFF]/30 overflow-x-hidden pt-20">
@@ -338,7 +364,13 @@ export const SocialSystems: React.FC = () => {
                         className="flex gap-6 whitespace-nowrap min-w-max h-full"
                     >
                          {reels.map((reelUrl, i) => (
-                            <ReelCard key={i} reelUrl={reelUrl} index={i} />
+                            <ReelCard
+                                key={i}
+                                reelUrl={reelUrl}
+                                index={i}
+                                isActive={activeReel === i}
+                                onActivate={(index) => setActiveReel(index)}
+                            />
                         ))}
                     </motion.div>
                 </div>

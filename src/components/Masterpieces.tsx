@@ -40,30 +40,22 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!video) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!video) return;
-          if (entry.isIntersecting && isActive && !isMobile) {
-            video.play().catch(() => {});
-            setIsPlaying(true);
-          } else {
-            video.pause();
-            setIsPlaying(false);
-          }
-        });
-      },
-      { threshold: 0.7 }
-    );
+    if (!isActive) {
+      video.pause();
+      setIsPlaying(false);
+      return;
+    }
 
-    observer.observe(video);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [isActive, isMobile]);
+    if (isPlaying) {
+      video.play().catch(() => {
+        setIsPlaying(false);
+      });
+    } else {
+      video.pause();
+    }
+  }, [isActive, isPlaying]);
 
   if (isMobile) {
     return (
@@ -73,8 +65,13 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.4 }}
-          className="w-full aspect-[9/16] bg-[#0B0B0C] rounded-3xl border border-white/10 overflow-hidden relative group shadow-2xl"
+          onClick={togglePlayPause}
+          className="w-full aspect-[9/16] bg-[#0B0B0C] rounded-3xl border border-white/10 overflow-hidden relative group shadow-2xl cursor-pointer"
         >
+          {/* Blue thumbnail background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#061126] via-[#0D1632] to-[#020509]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(0,217,255,0.16),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(30,144,255,0.14),_transparent_20%)]" />
+
           {/* Video */}
           <video
             ref={videoRef}
@@ -84,15 +81,15 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
             playsInline
             preload="none"
             poster="/placeholder-dark.jpg"
-            className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden"
-            style={{ imageRendering: 'optimizeSpeed' } as React.CSSProperties}
+            className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden transition-opacity duration-500"
+            style={{ opacity: isPlaying ? 1 : 0, imageRendering: 'optimizeSpeed' } as React.CSSProperties}
           />
 
-          {/* Gradient Overlay - REMOVED for performance */}
-
-          {/* Floating Play/Pause Button */}
           <motion.button
-            onClick={togglePlayPause}
+            onClick={(e) => {
+              e.stopPropagation();
+              togglePlayPause();
+            }}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center z-30 hover:bg-white/30 transition-colors"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
@@ -133,10 +130,14 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
         opacity: isActive ? 1 : 0.4,
       }}
       transition={{ duration: 0.5, ease: 'easeInOut' }}
+      onClick={togglePlayPause}
       className={`relative flex-shrink-0 aspect-[9/16] rounded-3xl border border-white/10 overflow-hidden group max-w-[400px] ${
         isActive ? 'w-[400px]' : 'w-[250px]'
-      }`}
+      } cursor-pointer`}
     >
+      <div className="absolute inset-0 bg-gradient-to-br from-[#061126] via-[#0D1632] to-[#020509]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(0,217,255,0.16),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(30,144,255,0.14),_transparent_20%)]" />
+
       {/* Video */}
       <video
         ref={videoRef}
@@ -146,23 +147,23 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
         playsInline
         preload="none"
         poster="/placeholder-dark.jpg"
-        className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden bg-[#0B0B0C]"
-        style={{ imageRendering: 'optimizeSpeed' } as React.CSSProperties}
+        className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden transition-opacity duration-500"
+        style={{ opacity: isPlaying ? 1 : 0, imageRendering: 'optimizeSpeed' } as React.CSSProperties}
       />
 
-      {/* Background Glow - REMOVED for performance */}
-
-      {/* Gradient Overlay - REMOVED for performance */}
-
-      {/* Center Play Icon - Active Only */}
+      {/* Center Play / Pause Icon - Active Only */}
       {isActive && (
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-white/20 border-2 border-white/40 flex items-center justify-center z-20 hover:bg-white/30 transition-colors cursor-pointer"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-[#1E90FF]/20 border-2 border-[#1E90FF]/40 flex items-center justify-center z-20 hover:bg-[#1E90FF]/30 transition-colors"
         >
-          <Play className="w-10 h-10 text-white fill-white ml-1" />
+          {isPlaying ? (
+            <Pause className="w-10 h-10 text-white fill-white" />
+          ) : (
+            <Play className="w-10 h-10 text-white fill-white ml-1" />
+          )}
         </motion.div>
       )}
 
@@ -175,10 +176,16 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
         >
           <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
           <div className="flex gap-3">
-            <button className="px-4 py-2 bg-white/20 border border-white/30 rounded-lg text-sm text-white hover:bg-white/30 transition-colors">
+            <button
+              onClick={(e) => e.stopPropagation()}
+              className="px-4 py-2 bg-white/20 border border-white/30 rounded-lg text-sm text-white hover:bg-white/30 transition-colors"
+            >
               View
             </button>
-            <button className="px-4 py-2 bg-[#00D9FF]/20 border border-[#00D9FF]/40 rounded-lg text-sm text-[#00D9FF] hover:bg-[#00D9FF]/30 transition-colors">
+            <button
+              onClick={(e) => e.stopPropagation()}
+              className="px-4 py-2 bg-[#00D9FF]/20 border border-[#00D9FF]/40 rounded-lg text-sm text-[#00D9FF] hover:bg-[#00D9FF]/30 transition-colors"
+            >
               Share
             </button>
           </div>
