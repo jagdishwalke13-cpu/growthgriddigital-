@@ -3,50 +3,39 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CheckCircle, ArrowRight, Instagram, Facebook, MessageCircle, BarChart, ChevronDown, Repeat, Zap, Eye, Target } from 'lucide-react';
 
+const REEL_POSTER = '/reel-poster.svg';
+
 type ReelCardProps = {
     reelUrl: string;
     index: number;
     isActive: boolean;
-    onActivate: (index: number | null) => void;
+    isPlaying: boolean;
+    onTogglePlayback: (index: number) => void;
 };
 
-const ReelCard = memo(({ reelUrl, index, isActive, onActivate }: ReelCardProps) => {
+const ReelCard = memo(({ reelUrl, index, isActive, isPlaying, onTogglePlayback }: ReelCardProps) => {
     const videoRef = useRef<HTMLVideoElement | null>(null);
-    const [isPlaying, setIsPlaying] = useState(false);
 
     const togglePlayback = () => {
-        if (isActive) {
-            setIsPlaying((prev) => !prev);
-        } else {
-            setIsPlaying(true);
-            onActivate(index);
-        }
+        onTogglePlayback(index);
     };
 
     useEffect(() => {
         const video = videoRef.current;
         if (!video) return;
 
-        if (!isActive) {
+        if (!isActive || !isPlaying) {
             video.pause();
-            setIsPlaying(false);
+            if (video.currentTime > 0) {
+                video.currentTime = 0;
+            }
             return;
         }
 
-        if (isPlaying) {
-            video.play().catch(() => {
-                setIsPlaying(false);
-            });
-        } else {
-            video.pause();
-        }
-    }, [isActive, isPlaying]);
-
-    useEffect(() => {
-        if (!isActive) {
-            setIsPlaying(false);
-        }
-    }, [isActive]);
+        video.play().catch(() => {
+            onTogglePlayback(index);
+        });
+    }, [index, isActive, isPlaying, onTogglePlayback]);
 
     return (
         <div
@@ -64,14 +53,20 @@ const ReelCard = memo(({ reelUrl, index, isActive, onActivate }: ReelCardProps) 
         >
             <div className="absolute inset-0 bg-gradient-to-br from-[#061126] via-[#0D1632] to-[#020509] z-0" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(0,217,255,0.22),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(30,144,255,0.18),_transparent_20%)]" />
+            <img
+                src={REEL_POSTER}
+                alt=""
+                aria-hidden="true"
+                className={`absolute inset-0 w-full h-full object-cover rounded-[inherit] transition-opacity duration-500 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}
+            />
             <video
                 ref={videoRef}
                 src={reelUrl}
                 muted
                 loop
                 playsInline
-                preload="none"
-                poster="/placeholder-dark.jpg"
+                preload="metadata"
+                poster={REEL_POSTER}
                 className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden rounded-[inherit] transition-opacity duration-500"
                 style={{ opacity: isActive && isPlaying ? 1 : 0, imageRendering: 'optimizeSpeed' } as React.CSSProperties}
             />
@@ -169,6 +164,17 @@ export const SocialSystems: React.FC = () => {
 
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [activeReel, setActiveReel] = useState<number | null>(null);
+    const [playingReel, setPlayingReel] = useState<number | null>(null);
+
+    const handleReelToggle = (index: number) => {
+        if (activeReel !== index) {
+            setActiveReel(index);
+            setPlayingReel(index);
+            return;
+        }
+
+        setPlayingReel((prev) => (prev === index ? null : index));
+    };
 
     return (
         <div className="bg-[#050505] text-white min-h-screen font-sans selection:bg-[#007BFF]/30 overflow-x-hidden pt-20">
@@ -369,7 +375,8 @@ export const SocialSystems: React.FC = () => {
                                 reelUrl={reelUrl}
                                 index={i}
                                 isActive={activeReel === i}
-                                onActivate={(index) => setActiveReel(index)}
+                                isPlaying={playingReel === i}
+                                onTogglePlayback={handleReelToggle}
                             />
                         ))}
                     </motion.div>

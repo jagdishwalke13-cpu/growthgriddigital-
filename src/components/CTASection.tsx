@@ -12,7 +12,7 @@ export const CTASection: React.FC = () => {
         Stop losing clients to slower, outdated websites. Let's engineer a digital presence that dominates your industry.
       </p>
       
-      <a href="#" className="px-10 py-5 rounded-full bg-[#00D9FF] text-black font-bold text-lg hover:bg-white hover:shadow-[0_0_40px_rgba(0,217,255,0.6)] transition-all duration-300 transform hover:scale-105 inline-block relative z-10">
+      <a href="tel:+919371498275" className="px-10 py-5 rounded-full bg-[#00D9FF] text-black font-bold text-lg hover:bg-white hover:shadow-[0_0_40px_rgba(0,217,255,0.6)] transition-all duration-300 transform hover:scale-105 inline-block relative z-10">
         Book Your Free Strategy Call
       </a>
     </section>

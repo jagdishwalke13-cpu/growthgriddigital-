@@ -1,0 +1,42 @@
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1080" height="1920" fill="#020509"/>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <circle cx="836" cy="349" r="312" fill="#00D9FF" fill-opacity="0.18"/>
+  <circle cx="234" cy="1412" r="356" fill="#1E90FF" fill-opacity="0.18"/>
+  <circle cx="565" cy="1011" r="503" fill="url(#glow)" fill-opacity="0.38"/>
+  <rect x="98" y="142" width="884" height="1636" rx="64" fill="url(#panel)" fill-opacity="0.78" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <rect x="154" y="198" width="772" height="1524" rx="44" fill="#040B17" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <path d="M154 1138H926V1678C926 1702.3 906.3 1722 882 1722H198C173.7 1722 154 1702.3 154 1678V1138Z" fill="url(#fade)"/>
+  <circle cx="540" cy="771" r="142" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="6"/>
+  <path d="M598 771L500 836V706L598 771Z" fill="white"/>
+  <g opacity="0.88">
+    <text x="154" y="1288" fill="white" font-family="Arial, sans-serif" font-size="66" font-weight="700" letter-spacing="4">GROWTHGRID DIGITAL</text>
+    <text x="154" y="1368" fill="#8FB5D8" font-family="Arial, sans-serif" font-size="36" letter-spacing="10">CINEMATIC REEL SYSTEM</text>
+  </g>
+  <g opacity="0.9">
+    <rect x="154" y="1484" width="290" height="70" rx="35" fill="#00D9FF" fill-opacity="0.12" stroke="#00D9FF" stroke-opacity="0.35"/>
+    <text x="198" y="1530" fill="#DDFBFF" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="4">PREMIUM VISUALS</text>
+    <rect x="468" y="1484" width="256" height="70" rx="35" fill="#1E90FF" fill-opacity="0.12" stroke="#1E90FF" stroke-opacity="0.35"/>
+    <text x="510" y="1530" fill="#DDEBFF" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="4">BLUEPRINTED</text>
+  </g>
+  <defs>
+    <linearGradient id="bg" x1="135" y1="94" x2="979" y2="1842" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#08152E"/>
+      <stop offset="0.5" stop-color="#0C1732"/>
+      <stop offset="1" stop-color="#020509"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(565 1011) rotate(90) scale(503)">
+      <stop stop-color="#00D9FF"/>
+      <stop offset="1" stop-color="#00D9FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="177" y1="175" x2="986" y2="1747" gradientUnits="userSpaceOnUse">
+      <stop stop-color="white" stop-opacity="0.11"/>
+      <stop offset="1" stop-color="white" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="540" y1="1138" x2="540" y2="1722" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#020509" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#020509" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#020509"/>
+    </linearGradient>
+  </defs>
+</svg>

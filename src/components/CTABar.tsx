@@ -15,10 +15,10 @@ export const CTABar: React.FC = () => {
         </div>
         <div className="flex items-center gap-4 relative z-10 w-full sm:w-auto">
           <a 
-            href="tel:+917821949503" 
+            href="tel:+919371498275" 
             className="w-full sm:w-auto px-8 py-4 rounded-xl border border-[#1E90FF] bg-[#1E90FF]/10 text-white font-bold text-[13px] tracking-widest shadow-[0_0_20px_rgba(30,144,255,0.3)] hover:bg-[#1E90FF]/25 hover:shadow-[0_0_30px_rgba(30,144,255,0.5)] transition-all uppercase text-center whitespace-nowrap"
           >
-            Call Now: +91 78219 49503
+            Call Now: +91 93714 98275
           </a>
         </div>
       </div>

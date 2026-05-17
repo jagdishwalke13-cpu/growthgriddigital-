@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Link } from 'react-router-dom';
 import { DeviceShowcase } from './DeviceShowcase';
 
 export const Hero: React.FC = () => {
@@ -73,12 +74,12 @@ export const Hero: React.FC = () => {
               <div className="absolute inset-0 bg-[var(--cyan-accent)]/10 group-hover:bg-[var(--cyan-accent)]/20 transition-colors" />
               <span className="relative z-10">Start Your Project</span>
             </button>
-            <a 
-              href="/portfolio"
+            <Link
+              to="/portfolio"
               className="relative px-8 py-4 rounded-xl font-medium text-white tracking-wide transition-all border border-[var(--border-color)] hover:border-white hover:text-white hover:bg-white/5 w-full sm:w-auto inline-block text-center cursor-pointer"
             >
               View Our Work
-            </a>
+            </Link>
           </div>
         </motion.div>
 

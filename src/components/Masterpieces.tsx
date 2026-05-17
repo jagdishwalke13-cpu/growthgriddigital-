@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, memo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, Share2, ChevronLeft, ChevronRight } from 'lucide-react';
 
+const REEL_POSTER = '/reel-poster.svg';
+
 type MasterpieceItem = {
   id: string;
   title: string;
@@ -18,44 +20,32 @@ const masterpieceReels: MasterpieceItem[] = [
 
 type MasterpieceCardProps = {
   item: MasterpieceItem;
+  index: number;
   isActive: boolean;
+  isPlaying: boolean;
   isMobile: boolean;
+  onTogglePlayback: (index: number) => void;
 };
 
-const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps) => {
+const MasterpieceCard = memo(({ item, index, isActive, isPlaying, isMobile, onTogglePlayback }: MasterpieceCardProps) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  const togglePlayPause = () => {
-    if (videoRef.current) {
-      if (videoRef.current.paused) {
-        videoRef.current.play();
-        setIsPlaying(true);
-      } else {
-        videoRef.current.pause();
-        setIsPlaying(false);
-      }
-    }
-  };
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    if (!isActive) {
+    if (!isActive || !isPlaying) {
       video.pause();
-      setIsPlaying(false);
+      if (video.currentTime > 0) {
+        video.currentTime = 0;
+      }
       return;
     }
 
-    if (isPlaying) {
-      video.play().catch(() => {
-        setIsPlaying(false);
-      });
-    } else {
-      video.pause();
-    }
-  }, [isActive, isPlaying]);
+    video.play().catch(() => {
+      onTogglePlayback(index);
+    });
+  }, [index, isActive, isPlaying, onTogglePlayback]);
 
   if (isMobile) {
     return (
@@ -65,22 +55,26 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.4 }}
-          onClick={togglePlayPause}
+          onClick={() => onTogglePlayback(index)}
           className="w-full aspect-[9/16] bg-[#0B0B0C] rounded-3xl border border-white/10 overflow-hidden relative group shadow-2xl cursor-pointer"
         >
-          {/* Blue thumbnail background */}
           <div className="absolute inset-0 bg-gradient-to-br from-[#061126] via-[#0D1632] to-[#020509]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(0,217,255,0.16),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(30,144,255,0.14),_transparent_20%)]" />
+          <img
+            src={REEL_POSTER}
+            alt=""
+            aria-hidden="true"
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}
+          />
 
-          {/* Video */}
           <video
             ref={videoRef}
             src={item.url}
             muted
             loop
             playsInline
-            preload="none"
-            poster="/placeholder-dark.jpg"
+            preload="metadata"
+            poster={REEL_POSTER}
             className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden transition-opacity duration-500"
             style={{ opacity: isPlaying ? 1 : 0, imageRendering: 'optimizeSpeed' } as React.CSSProperties}
           />
@@ -88,7 +82,7 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
           <motion.button
             onClick={(e) => {
               e.stopPropagation();
-              togglePlayPause();
+              onTogglePlayback(index);
             }}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/20 border-2 border-white/30 flex items-center justify-center z-30 hover:bg-white/30 transition-colors"
             whileHover={{ scale: 1.1 }}
@@ -101,7 +95,6 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
             )}
           </motion.button>
 
-          {/* Floating Post Button */}
           <motion.button
             className="absolute bottom-6 right-6 w-12 h-12 rounded-full bg-white/20 border border-white/30 flex items-center justify-center z-30 hover:bg-white/30 transition-colors"
             whileHover={{ scale: 1.1 }}
@@ -110,7 +103,6 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
             <Share2 className="w-5 h-5 text-white" />
           </motion.button>
 
-          {/* Title Badge */}
           <div className="absolute bottom-6 left-6 z-20">
             <div className="px-3 py-2 bg-black/60 border border-white/10 rounded-xl">
               <p className="text-sm font-bold text-white">{item.title}</p>
@@ -121,7 +113,6 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
     );
   }
 
-  // Desktop
   return (
     <motion.div
       layout
@@ -130,28 +121,32 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
         opacity: isActive ? 1 : 0.4,
       }}
       transition={{ duration: 0.5, ease: 'easeInOut' }}
-      onClick={togglePlayPause}
+      onClick={() => onTogglePlayback(index)}
       className={`relative flex-shrink-0 aspect-[9/16] rounded-3xl border border-white/10 overflow-hidden group max-w-[400px] ${
         isActive ? 'w-[400px]' : 'w-[250px]'
       } cursor-pointer`}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-[#061126] via-[#0D1632] to-[#020509]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(0,217,255,0.16),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(30,144,255,0.14),_transparent_20%)]" />
+      <img
+        src={REEL_POSTER}
+        alt=""
+        aria-hidden="true"
+        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}
+      />
 
-      {/* Video */}
       <video
         ref={videoRef}
         src={item.url}
         muted
         loop
         playsInline
-        preload="none"
-        poster="/placeholder-dark.jpg"
+        preload="metadata"
+        poster={REEL_POSTER}
         className="absolute inset-0 w-full h-full object-cover transform-gpu will-change-transform backface-hidden transition-opacity duration-500"
         style={{ opacity: isPlaying ? 1 : 0, imageRendering: 'optimizeSpeed' } as React.CSSProperties}
       />
 
-      {/* Center Play / Pause Icon - Active Only */}
       {isActive && (
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
@@ -167,7 +162,6 @@ const MasterpieceCard = memo(({ item, isActive, isMobile }: MasterpieceCardProps
         </motion.div>
       )}
 
-      {/* Title - Desktop Bottom */}
       {isActive && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -199,11 +193,10 @@ MasterpieceCard.displayName = 'MasterpieceCard';
 
 export const Masterpieces: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [playingIndex, setPlayingIndex] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Detect mobile
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 1024);
@@ -214,37 +207,46 @@ export const Masterpieces: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Mobile swipe handlers
   const handleTouchStart = useRef(0);
   const handleTouchEnd = (e: React.TouchEvent) => {
     const touchStart = handleTouchStart.current;
     const touchEnd = e.changedTouches[0].clientX;
 
     if (touchStart - touchEnd > 50) {
-      // Swiped left
       setActiveIndex((prev) => (prev + 1) % masterpieceReels.length);
+      setPlayingIndex(null);
     } else if (touchEnd - touchStart > 50) {
-      // Swiped right
       setActiveIndex((prev) => (prev - 1 + masterpieceReels.length) % masterpieceReels.length);
+      setPlayingIndex(null);
     }
+  };
+
+  const handleCardToggle = (index: number) => {
+    if (index !== activeIndex) {
+      setActiveIndex(index);
+      setPlayingIndex(index);
+      return;
+    }
+
+    setPlayingIndex((prev) => (prev === index ? null : index));
   };
 
   const nextCard = () => {
     setActiveIndex((prev) => (prev + 1) % masterpieceReels.length);
+    setPlayingIndex(null);
   };
 
   const prevCard = () => {
     setActiveIndex((prev) => (prev - 1 + masterpieceReels.length) % masterpieceReels.length);
+    setPlayingIndex(null);
   };
 
   return (
     <section className="relative z-10 px-6 md:px-20 py-24 overflow-hidden">
-      {/* Background Elements */}
       <div className="absolute -top-40 right-0 w-96 h-96 bg-[#1E90FF]/5 blur-[120px] rounded-full pointer-events-none" />
       <div className="absolute -bottom-40 left-0 w-96 h-96 bg-[#00D9FF]/5 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto">
-        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -259,10 +261,8 @@ export const Masterpieces: React.FC = () => {
           </p>
         </motion.div>
 
-        {/* Desktop Carousel */}
         {!isMobile && (
           <div className="relative group">
-            {/* Navigation Buttons */}
             <button
               onClick={prevCard}
               className="absolute -left-16 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/5 backdrop-blur-md border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/30 transition-all z-30"
@@ -270,15 +270,17 @@ export const Masterpieces: React.FC = () => {
               <ChevronLeft className="w-6 h-6 text-white" />
             </button>
 
-            {/* Carousel Container */}
             <div className="flex justify-center items-center gap-6 px-20">
               <AnimatePresence mode="sync">
                 {masterpieceReels.map((item, index) => (
                   <MasterpieceCard
                     key={item.id}
                     item={item}
+                    index={index}
                     isActive={index === activeIndex}
+                    isPlaying={playingIndex === index}
                     isMobile={false}
+                    onTogglePlayback={handleCardToggle}
                   />
                 ))}
               </AnimatePresence>
@@ -291,12 +293,14 @@ export const Masterpieces: React.FC = () => {
               <ChevronRight className="w-6 h-6 text-white" />
             </button>
 
-            {/* Indicator Dots */}
             <div className="flex justify-center gap-3 mt-12">
               {masterpieceReels.map((_, index) => (
                 <button
                   key={index}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => {
+                    setActiveIndex(index);
+                    setPlayingIndex(null);
+                  }}
                   className={`h-2 rounded-full transition-all ${
                     index === activeIndex
                       ? 'bg-[#00D9FF] w-8'
@@ -308,7 +312,6 @@ export const Masterpieces: React.FC = () => {
           </div>
         )}
 
-        {/* Mobile Swipe Carousel */}
         {isMobile && (
           <div
             ref={containerRef}
@@ -324,18 +327,20 @@ export const Masterpieces: React.FC = () => {
                 animate={{ x: -activeIndex * (100 + 16) + '%' }}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
               >
-                {masterpieceReels.map((item) => (
+                {masterpieceReels.map((item, index) => (
                   <MasterpieceCard
                     key={item.id}
                     item={item}
-                    isActive={masterpieceReels.findIndex((r) => r.id === item.id) === activeIndex}
+                    index={index}
+                    isActive={index === activeIndex}
+                    isPlaying={playingIndex === index}
                     isMobile={true}
+                    onTogglePlayback={handleCardToggle}
                   />
                 ))}
               </motion.div>
             </div>
 
-            {/* Mobile Navigation Arrows */}
             <button
               onClick={prevCard}
               className="absolute -left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center z-30 active:scale-95"
@@ -350,12 +355,14 @@ export const Masterpieces: React.FC = () => {
               <ChevronRight className="w-5 h-5 text-white" />
             </button>
 
-            {/* Mobile Indicator Dots */}
             <div className="flex justify-center gap-2 mt-8">
               {masterpieceReels.map((_, index) => (
                 <button
                   key={index}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => {
+                    setActiveIndex(index);
+                    setPlayingIndex(null);
+                  }}
                   className={`h-2 rounded-full transition-all ${
                     index === activeIndex
                       ? 'bg-[#00D9FF] w-6'
